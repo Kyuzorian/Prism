@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism</title>
+<style>
+
+/* ---------------------------------------------------------------- */
+/* Theme                                                             */
+/* ---------------------------------------------------------------- */
+:root {
+  --bg: #0b0c10;
+  --panel: #14161c;
+  --border: #262a33;
+  --text: #eef0f4;
+  --muted: #8a8f9c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* ---------------------------------------------------------------- */
+/* Header                                                             */
+/* ---------------------------------------------------------------- */
+header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 4px;
+  font-weight: 600;
+}
+
+header h1 .rainbow {
+  background-image: linear-gradient(90deg, #ff3b3b, #ff9d3b, #ffe93b, #3bff6b, #3bd1ff, #7a3bff, #ff3b3b);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbowFlash 4s linear infinite;
+}
+
+/* ---------------------------------------------------------------- */
+/* Buttons                                                            */
+/* ---------------------------------------------------------------- */
+button {
+  background: #1c1f27;
+  border: 1px solid var(--border);
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-size: 12px;
+  transition: .15s;
+  background-image: linear-gradient(90deg, #ff3b3b, #ff9d3b, #ffe93b, #3bff6b, #3bd1ff, #7a3bff, #ff3b3b);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbowFlash 4s linear infinite;
+}
+
+button:hover {
+  border-color: transparent;
+  outline: none;
+  animation: rainbowFlash 1.2s linear infinite, rainbowGlow 1.2s linear infinite;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  animation-play-state: paused;
+}
+
+button:focus { outline: none; }
+
+@keyframes rainbowGlow {
+  0%   { box-shadow: 0 0 10px #ff3b3b, 0 0 18px #ff3b3b; }
+  16%  { box-shadow: 0 0 10px #ff9d3b, 0 0 18px #ff9d3b; }
+  33%  { box-shadow: 0 0 10px #ffe93b, 0 0 18px #ffe93b; }
+  50%  { box-shadow: 0 0 10px #3bff6b, 0 0 18px #3bff6b; }
+  66%  { box-shadow: 0 0 10px #3bd1ff, 0 0 18px #3bd1ff; }
+  83%  { box-shadow: 0 0 10px #7a3bff, 0 0 18px #7a3bff; }
+  100% { box-shadow: 0 0 10px #ff3b3b, 0 0 18px #ff3b3b; }
+}
+
+@keyframes rainbowFlash {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes shimmerMove {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -92; }
+}
+
+/* ---------------------------------------------------------------- */
+/* Stat cards                                                         */
+/* ---------------------------------------------------------------- */
+.stats {
+  display: flex;
+  gap: 20px;
+  padding: 18px 28px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 22px;
+  flex: 1;
+  text-align: center;
+}
+
+.stat .val {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.stat .lbl {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Main layout                                                        */
+/* ---------------------------------------------------------------- */
+.content {
+  padding: 0 28px 28px;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 20px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel h2 {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- */
+/* Host table                                                         */
+/* ---------------------------------------------------------------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+tr:hover { background: #1a1d25; }
+
+td.ip { font-weight: 600; }
+
+.badge {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3bd1ff;
+  box-shadow: 0 0 5px #3bd1ff;
+  margin-right: 8px;
+}
+
+.badge.source  { background: #3bff6b; box-shadow: 0 0 5px #3bff6b; }
+.badge.gateway { background: #ff9d3b; box-shadow: 0 0 5px #ff9d3b; }
+
+/* ---------------------------------------------------------------- */
+/* Graph / diagram                                                    */
+/* ---------------------------------------------------------------- */
+#graphContainer {
+  position: relative;
+  width: 100%;
+  flex-grow: 1;
+}
+
+#graph {
+  width: 100%;
+  height: 860px;
+  display: block;
+}
+
+#nodeTooltip {
+  position: fixed;
+  display: none;
+  background: #000;
+  color: #fff;
+  font-size: 12px;
+  font-family: 'Segoe UI', monospace;
+  padding: 6px 10px;
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 1000;
+  border: 1px solid #333;
+}
+
+.prism         { stroke: #d8d8e8; stroke-width: 1; }
+.prism.up      { stroke: #fff; stroke-width: 1.4; filter: drop-shadow(0 0 6px rgba(255,255,255,.5)); }
+.prism.ports   { stroke: #fff; stroke-width: 1.8; filter: drop-shadow(0 0 10px rgba(255,255,255,.8)); }
+.prism.root    { stroke: #fff; filter: drop-shadow(0 0 16px rgba(255,255,255,.9)); }
+.prism.onpath  { stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 0 18px rgba(255,255,255,1)); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="rainbow">PRISM</span></h1>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div id="subnet" style="color:var(--muted);font-size:13px"></div>
+    <div id="targetIndicator" style="display:none;color:var(--text);font-size:12px;cursor:pointer;border:1px solid var(--border);padding:6px 12px;border-radius:6px;background:#1a1d25" onclick="clearTarget()"></div>
+    <button id="startBtn" onclick="handleSweepButton()">Start Sweep</button>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="val" id="statUp">0</div><div class="lbl">Hosts Up</div></div>
+  <div class="stat"><div class="val" id="statTotal">0</div><div class="lbl">Addresses Scanned</div></div>
+  <div class="stat"><div class="val" id="statLast">--</div><div class="lbl">Last Hit</div></div>
+</div>
+
+<div class="content">
+  <div class="panel">
+    <h2>Refraction Map</h2>
+    <div id="graphContainer">
+      <svg id="graph"></svg>
+    </div>
+    <div id="nodeTooltip"></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="hostsHeading">Discovered Hosts</h2>
+    <div id="sourceInfo" style="margin-bottom:14px;padding:10px 14px;border:1px solid var(--border);border-radius:6px;background:#1a1d25;font-size:13px;color:var(--muted)"></div>
+    <table>
+      <thead><tr><th>Status</th><th>IP Address</th><th>Ports</th><th>Time</th></tr></thead>
+      <tbody id="hostTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+
+// =====================================================================
+// State
+// =====================================================================
+
+let lastRenderedSignature = "";   // fingerprint of the last host list drawn, to skip redundant re-renders
+let lastKnownHosts = [];          // most recent host list returned by /data
+let paletteBuilt = false;         // whether the SVG gradient <defs> have been created yet
+let selectedTargetIp = null;      // IP the user clicked on, or null if none selected
+let sourceIp = "";                // this machine's IP (scan origin)
+let gatewayIp = "";               // detected default gateway IP
+let currentSubnet = "";           // subnet being scanned, e.g. "192.168.1.0/24"
+let isScanning = false;           // is a scan currently running on the server
+let hasResults = false;           // are there any hosts to show
+let pollTimer = null;             // interval handle used to poll /data while scanning
+
+const nodesAlreadyDrawn = new Set(); // ips that have already played their "appear" animation
+
+const escapeHtml = str => !str ? "" : str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ipToInt = ip => ip.split(".").reduce((total, octet) => total * 256 + parseInt(octet, 10), 0);
+const sortByIp = hosts => hosts.slice().sort((a, b) => ipToInt(a.ip) - ipToInt(b.ip));
+
+// Returns the host list with the source host pinned to the front (if present).
+function getVisibleHosts(hosts) {
+  const otherHosts = hosts.filter(h => h.ip !== sourceIp);
+  const sourceHost = hosts.find(h => h.ip === sourceIp);
+  return [...(sourceIp ? [sourceHost || {ip: sourceIp, ports: [], time: "-"}] : []), ...otherHosts];
+}
+
+// =====================================================================
+// Scan lifecycle: start / stop / clear
+// =====================================================================
+
+function handleSweepButton() {
+  if (isScanning || hasResults) clearSweep();
+  else startScan();
+}
+
+function showConnectionError(message) {
+  document.getElementById("subnet").textContent = message;
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function clearSweep() {
+  try {
+    await fetch("/clear", { method: "POST" });
+  } catch (e) {
+    showConnectionError("Connection lost — could not reach server");
+    return;
+  }
+
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  nodesAlreadyDrawn.clear();
+  lastRenderedSignature = "";
+  selectedTargetIp = sourceIp = gatewayIp = currentSubnet = "";
+  isScanning = false;
+  hasResults = false;
+  lastKnownHosts = [];
+
+  document.getElementById("subnet").textContent = "";
+  ["statUp", "statTotal"].forEach(id => document.getElementById(id).textContent = "0");
+  document.getElementById("statLast").textContent = "--";
+  document.getElementById("startBtn").textContent = "Start Sweep";
+  document.getElementById("startBtn").disabled = false;
+
+  renderTable([]);
+  renderGraph([]);
+}
+
+async function startScan() {
+  const startButton = document.getElementById("startBtn");
+  startButton.disabled = true;
+
+  nodesAlreadyDrawn.clear();
+  lastRenderedSignature = "";
+  selectedTargetIp = null;
+  lastKnownHosts = [];
+  hasResults = false;
+
+  let result;
+  try {
+    const response = await fetch("/start", { method: "POST" });
+    result = await response.json();
+  } catch (e) {
+    showConnectionError("Connection lost — could not reach server");
+    startButton.disabled = false;
+    return;
+  }
+
+  if (result.status === "error") {
+    document.getElementById("subnet").textContent = "Error: " + result.message;
+    startButton.disabled = false;
+    return;
+  }
+
+  document.getElementById("subnet").textContent = "Subnet: " + result.subnet;
+  sourceIp = result.source_ip || "";
+  gatewayIp = result.gateway_ip || "";
+  currentSubnet = result.subnet || "";
+  isScanning = true;
+  startButton.textContent = "Stop Sweep";
+  startButton.disabled = false;
+
+  renderTable(lastKnownHosts);
+  refresh();
+}
+
+// =====================================================================
+// Polling: fetch latest scan results from the server
+// =====================================================================
+
+// Fingerprint of a host list, used to detect when nothing has actually changed.
+const computeSignature = hosts =>
+  hosts.map(h => `${h.ip}|${(h.ports || []).join(",")}|${h.time || ""}`).join(";");
+
+async function refresh() {
+  let data;
+  try {
+    const response = await fetch("/data");
+    data = await response.json();
+  } catch (e) {
+    showConnectionError("Connection lost — could not reach server");
+    document.getElementById("startBtn").disabled = false;
+    return;
+  }
+
+  lastKnownHosts = data.hosts;
+  if (data.source_ip) sourceIp = data.source_ip;
+  if (data.gateway_ip) gatewayIp = data.gateway_ip;
+  if (data.subnet) currentSubnet = data.subnet;
+
+  // If the previously selected target host disappeared, deselect it.
+  const knownIps = new Set(data.hosts.map(h => h.ip));
+  if (selectedTargetIp && !knownIps.has(selectedTargetIp)) selectedTargetIp = null;
+
+  document.getElementById("statUp").textContent = data.hosts.length;
+  document.getElementById("statTotal").textContent = data.scanned;
+  document.getElementById("statLast").textContent = data.hosts.length
+    ? data.hosts.reduce((latest, h) => (h.time > latest ? h.time : latest), data.hosts[0].time)
+    : "--";
+
+  const startButton = document.getElementById("startBtn");
+  isScanning = data.scanning;
+  hasResults = data.hosts.length > 0;
+  startButton.textContent = isScanning ? "Stop Sweep" : (hasResults ? "Clear Results" : "Start Sweep");
+  startButton.disabled = false;
+
+  if (isScanning && !pollTimer) pollTimer = setInterval(refresh, 2000);
+  if (!isScanning && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+
+  // Skip re-rendering if the host list hasn't actually changed.
+  const signature = computeSignature(data.hosts);
+  if (signature === lastRenderedSignature && !selectedTargetIp) return;
+  lastRenderedSignature = signature;
+
+  renderTable(data.hosts);
+  renderGraph(data.hosts);
+}
+
+const clearTarget = () => {
+  selectedTargetIp = null;
+  renderTable(lastKnownHosts);
+  renderGraph(lastKnownHosts);
+};
+
+// =====================================================================
+// Host table rendering
+// =====================================================================
+
+function renderTable(hosts) {
+  const targetIndicator = document.getElementById("targetIndicator");
+  if (selectedTargetIp) {
+    targetIndicator.style.display = "inline-block";
+    targetIndicator.textContent = `Target: ${selectedTargetIp} ✕`;
+  } else {
+    targetIndicator.style.display = "none";
+  }
+
+  document.getElementById("hostsHeading").textContent =
+    selectedTargetIp ? `Target: ${selectedTargetIp}` : "Discovered Hosts";
+
+  document.getElementById("sourceInfo").innerHTML = !sourceIp
+    ? "No sweep started yet"
+    : `<span style="color:var(--text);font-weight:600">Source:</span> ${escapeHtml(sourceIp)} `
+    + `&nbsp;<span style="color:var(--text);font-weight:600">Subnet:</span> ${escapeHtml(currentSubnet)}`;
+
+  const allVisibleHosts = getVisibleHosts(hosts);
+  const rowsToShow = sortByIp(
+    selectedTargetIp ? allVisibleHosts.filter(h => h.ip === selectedTargetIp) : allVisibleHosts
+  );
+
+  const tableBody = document.getElementById("hostTable");
+  const fragment = document.createDocumentFragment();
+
+  for (const host of rowsToShow) {
+    const isSource = host.ip === sourceIp;
+    const isGateway = host.ip === gatewayIp;
+    const openPorts = host.ports || [];
+    const statusClass = isSource ? "source" : (isGateway ? "gateway" : "");
+    const statusLabel = isSource ? "source" : (isGateway ? "gateway" : "up");
+
+    const row = document.createElement("tr");
+    row.innerHTML =
+      `<td><span class="badge ${statusClass}"></span>${statusLabel}</td>` +
+      `<td class="ip">${escapeHtml(host.ip)}</td>` +
+      `<td>${openPorts.length ? openPorts.join(", ") : "-"}</td>` +
+      `<td>${escapeHtml(host.time)}</td>`;
+
+    row.style.cursor = isSource ? "default" : "pointer";
+    row.onclick = isSource ? null : () => {
+      selectedTargetIp = selectedTargetIp === host.ip ? null : host.ip;
+      renderTable(lastKnownHosts);
+      renderGraph(lastKnownHosts);
+    };
+
+    fragment.appendChild(row);
+  }
+
+  tableBody.innerHTML = "";
+  tableBody.appendChild(fragment);
+}
+
+// =====================================================================
+// Graph rendering (SVG "prism" diagram)
+// =====================================================================
+
+const RAINBOW_STOPS = [
+  [0.0, [255, 59, 59]],
+  [0.2, [255, 157, 59]],
+  [0.4, [255, 233, 59]],
+  [0.6, [59, 255, 107]],
+  [0.8, [59, 209, 255]],
+  [1.0, [122, 59, 255]],
+];
+
+// Interpolates a color along RAINBOW_STOPS at position t (0..1).
+function rainbowColorAt(t) {
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 0; i < RAINBOW_STOPS.length - 1; i++) {
+    const [t0, c0] = RAINBOW_STOPS[i];
+    const [t1, c1] = RAINBOW_STOPS[i + 1];
+    if (t >= t0 && t <= t1) {
+      const f = t1 === t0 ? 0 : (t - t0) / (t1 - t0);
+      const r = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+      const g = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+      const b = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+      return `rgb(${r},${g},${b})`;
+    }
+  }
+  return "rgb(122,59,255)";
+}
+
+function attachTooltip(element, text) {
+  const tooltip = document.getElementById("nodeTooltip");
+  element.addEventListener("mouseenter", () => { tooltip.textContent = text; tooltip.style.display = "block"; });
+  element.addEventListener("mousemove", e => {
+    tooltip.style.left = (e.clientX + 14) + "px";
+    tooltip.style.top = (e.clientY + 14) + "px";
+  });
+  element.addEventListener("mouseleave", () => tooltip.style.display = "none");
+}
+
+const TWO_PI = Math.PI * 2;
+const HALF_PI = Math.PI / 2;
+const TRIANGLE_ANGLE_STEP = (Math.PI * 2) / 3;
+
+// Returns the 3 corner points of an equilateral triangle centered at (cx, cy).
+function trianglePoints(cx, cy, size, rotation, offsetX = 0, offsetY = 0) {
+  return Array.from({ length: 3 }, (_, i) => [
+    cx + size * Math.cos(rotation + i * TRIANGLE_ANGLE_STEP) + offsetX,
+    cy + size * Math.sin(rotation + i * TRIANGLE_ANGLE_STEP) + offsetY,
+  ]);
+}
+
+// Draws a pseudo-3D triangular "prism" icon (used for both host nodes and the center/source node).
+function drawPrism3D(addElement, cx, cy, size, fillColor, edgeClass) {
+  const depth = size * 0.55;
+  const rotation = -HALF_PI;
+  const frontFace = trianglePoints(cx, cy, size, rotation);
+  const backFace = trianglePoints(cx, cy, size, rotation, depth * 0.15, depth * 0.15);
+
+  // Side panels connecting front and back faces.
+  for (let i = 0; i < 3; i++) {
+    const j = (i + 1) % 3;
+    addElement("polygon", {
+      points: `${frontFace[i].join()} ${frontFace[j].join()} ${backFace[j].join()} ${backFace[i].join()}`,
+      fill: "#0c0d12",
+      opacity: 0.9,
+      stroke: "#1c1f27",
+      "stroke-width": 0.5,
+    });
+  }
+
+  // Front face + highlight edge.
+  addElement("polygon", { points: frontFace.map(p => p.join()).join(" "), fill: fillColor, class: edgeClass });
+  addElement("line", {
+    x1: frontFace[0][0], y1: frontFace[0][1],
+    x2: frontFace[1][0], y2: frontFace[1][1],
+    stroke: "#fff", "stroke-width": 0.8, opacity: 0.35,
+  });
+}
+
+// The canvas and ring are always drawn at this fixed, "full size" layout —
+// this is what keeps the radial map looking the same regardless of how many
+// hosts are found. Only the node icon size shrinks when there are enough
+// hosts that they'd otherwise overlap.
+const CANVAS_SIZE = 860;
+const RING_RADIUS = 280;
+const MAX_NODE_SIZE = 12;
+const MIN_NODE_SIZE = 4;
+
+// Picks a node icon size that's as large as possible without letting
+// neighboring nodes on the ring overlap each other.
+function computeNodeSize(hostCount) {
+  if (hostCount <= 1) return MAX_NODE_SIZE;
+  const arcSpacePerNode = (TWO_PI * RING_RADIUS) / hostCount;
+  const sizeThatFitsTheArc = arcSpacePerNode / 2;
+  return Math.max(MIN_NODE_SIZE, Math.min(MAX_NODE_SIZE, sizeThatFitsTheArc));
+}
+
+function renderGraph(hosts) {
+  document.getElementById("nodeTooltip").style.display = "none";
+
+  const visibleHostCount = hosts.filter(h => h.ip !== sourceIp).length;
+  const nodeSize = computeNodeSize(visibleHostCount);
+  const canvasWidth = CANVAS_SIZE;
+  const canvasHeight = CANVAS_SIZE;
+
+  const svg = document.getElementById("graph");
+  svg.setAttribute("viewBox", `0 0 ${canvasWidth} ${canvasHeight}`);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const addElement = (tag, attrs, parent) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const key in attrs) el.setAttribute(key, attrs[key]);
+    (parent || svg).appendChild(el);
+    return el;
+  };
+
+  // Build the shared gradient palette once and reuse it across re-renders.
+  let paletteDefs = svg.querySelector("defs");
+  if (!paletteBuilt) {
+    paletteDefs = addElement("defs", {});
+
+    const rainbowGradient = addElement("linearGradient", {
+      id: "rainbow", gradientUnits: "userSpaceOnUse", x1: "0", y1: "0", x2: canvasWidth, y2: canvasHeight,
+    }, paletteDefs);
+    [["0%", "#ff3b3b"], ["20%", "#ff9d3b"], ["40%", "#ffe93b"], ["60%", "#3bff6b"], ["80%", "#3bd1ff"], ["100%", "#7a3bff"]]
+      .forEach(([offset, color]) => addElement("stop", { offset, "stop-color": color }, rainbowGradient));
+
+    const prismFaceGradient = addElement("linearGradient", { id: "prismFace", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, paletteDefs);
+    [["0%", "#fff"], ["50%", "#eef0f8"], ["100%", "#c9ccdd"]]
+      .forEach(([offset, color]) => addElement("stop", { offset, "stop-color": color }, prismFaceGradient));
+
+    paletteBuilt = true;
+  }
+
+  // Clear everything except the persistent palette <defs>.
+  Array.from(svg.children).forEach(child => { if (child !== paletteDefs) svg.removeChild(child); });
+
+  // Per-render <defs> for per-host beam gradients.
+  const beamDefs = addElement("defs", {});
+  const centerX = canvasWidth / 2;
+  const centerY = canvasHeight / 2;
+  const ringRadius = RING_RADIUS;
+
+  const visibleHosts = sortByIp(hosts.filter(h => h.ip !== sourceIp));
+  const isSelectedTarget = h => h.ip === selectedTargetIp;
+  const hostCount = visibleHosts.length || 1;
+
+  // Position each host evenly around a circle centered on the source node.
+  const nodePositions = {};
+  visibleHosts.forEach((host, i) => {
+    const angle = -HALF_PI + (i / hostCount) * TWO_PI;
+    nodePositions[host.ip] = {
+      x: centerX + ringRadius * Math.cos(angle),
+      y: centerY + ringRadius * Math.sin(angle),
+    };
+  });
+
+  // Draw connection beams from the center (source) to each host.
+  visibleHosts.forEach((host, i) => {
+    const pos = nodePositions[host.ip];
+    const isOnPath = isSelectedTarget(host);
+    const isNewNode = !nodesAlreadyDrawn.has(host.ip);
+
+    if (isOnPath) {
+      addElement("line", { x1: centerX, y1: centerY, x2: pos.x, y2: pos.y, stroke: "#fff", "stroke-width": 3, opacity: 0.95 });
+      return;
+    }
+
+    const gradientId = `g-${host.ip.replace(/\./g, "-")}`;
+    const beamGradient = addElement("linearGradient", {
+      id: gradientId, gradientUnits: "userSpaceOnUse", x1: centerX, y1: centerY, x2: pos.x, y2: pos.y,
+    }, beamDefs);
+    const beamColor = rainbowColorAt(hostCount > 1 ? i / (hostCount - 1) : 0);
+    [["0%", "#fff"], ["35%", beamColor], ["100%", beamColor]]
+      .forEach(([offset, color]) => addElement("stop", { offset, "stop-color": color }, beamGradient));
+
+    const beamLength = Math.hypot(pos.x - centerX, pos.y - centerY);
+    const beamAttrs = {
+      x1: centerX, y1: centerY, x2: pos.x, y2: pos.y,
+      stroke: `url(#${gradientId})`, "stroke-width": 1.6,
+      opacity: selectedTargetIp ? 0.35 : 0.9,
+    };
+    if (isNewNode) {
+      beamAttrs["stroke-dasharray"] = beamLength;
+      beamAttrs["stroke-dashoffset"] = beamLength;
+    }
+    const beamLine = addElement("line", beamAttrs);
+
+    // Animate the beam "drawing in" from the center outward on first appearance.
+    if (isNewNode) {
+      const startTime = performance.now();
+      (function animateBeam(now) {
+        const progress = Math.min(1, (now - startTime) / 600);
+        beamLine.setAttribute("stroke-dashoffset", beamLength * (1 - progress));
+        if (progress < 1) requestAnimationFrame(animateBeam);
+      })(startTime);
+    }
+
+    // Subtle traveling "shimmer" dash along each beam, unless a target is selected.
+    if (!selectedTargetIp) {
+      addElement("line", {
+        x1: centerX, y1: centerY, x2: pos.x, y2: pos.y,
+        stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "6 40", opacity: 0.8,
+        style: `animation: shimmerMove 1.8s linear infinite; animation-delay: ${-(performance.now() / 1000) % 1.8}s;`,
+      });
+    }
+  });
+
+  // Draw the host nodes themselves (on top of the beams).
+  visibleHosts.forEach(host => {
+    const pos = nodePositions[host.ip];
+    if (!pos) return;
+
+    const isOnPath = isSelectedTarget(host);
+    const isNewNode = !nodesAlreadyDrawn.has(host.ip);
+    const isGateway = host.ip === gatewayIp;
+    const openPorts = host.ports || [];
+    const opacity = selectedTargetIp && !isOnPath ? 0.25 : 1;
+
+    const nodeGroup = addElement("g", { opacity: isNewNode ? 0 : opacity, style: "cursor:pointer" });
+    const edgeClass = `prism up${openPorts.length ? " ports" : ""}${isOnPath || isGateway ? " onpath" : ""}`;
+    drawPrism3D((tag, attrs) => addElement(tag, attrs, nodeGroup), pos.x, pos.y, nodeSize, "url(#prismFace)", edgeClass);
+
+    attachTooltip(nodeGroup, isGateway ? `${host.ip} (gateway)` : host.ip);
+    nodeGroup.onclick = () => {
+      selectedTargetIp = selectedTargetIp === host.ip ? null : host.ip;
+      renderTable(lastKnownHosts);
+      renderGraph(lastKnownHosts);
+    };
+
+    // Fade the node in on first appearance, then mark it as drawn.
+    if (isNewNode) {
+      setTimeout(() => nodeGroup.setAttribute("opacity", opacity), 600);
+      nodesAlreadyDrawn.add(host.ip);
+    }
+  });
+
+  // Draw the center node representing this machine (the scan source).
+  const centerLabel = sourceIp ? `SOURCE (${sourceIp})` : "SOURCE";
+  const centerGroup = addElement("g", { opacity: 1, style: "cursor:default" });
+  drawPrism3D((tag, attrs) => addElement(tag, attrs, centerGroup), centerX, centerY, 20, "url(#prismFace)", "prism root");
+  attachTooltip(centerGroup, centerLabel);
+}
+
+// Kick off the first data fetch as soon as the page loads.
+refresh();
+
+</script>
+</body>
+</html>
